@@ -96,8 +96,9 @@
     $("goalTxt").textContent = g.act ? g.label : gap > 0 ? `${g.label} · 还差 ¥${fmt(gap)}（约 ${fmtSec(gap / g.rate)}）` : g.ready;
     const pct = c.fever ? 1 : Math.min(1, s.heat / c.heatMax);
     $("feverFill").style.width = `calc((100% - 10px) * ${pct.toFixed(3)})`;
-    $("feverTxt").textContent = c.fever ? `狂热时刻 · 收益 ×${CFG.feverMult} · ${Math.max(0, Math.ceil((s.feverUntil - Date.now()) / 1000))} 秒`
-                                        : `热度 ${Math.round(pct * 100)}% · 攒满进狂热时刻`;
+    const feverSec = Math.max(0, Math.ceil((s.feverUntil - Date.now()) / 1000));
+    $("feverTxt").textContent = c.fever ? (narrow.matches ? `狂热 ×${CFG.feverMult} · ${feverSec} 秒` : `狂热时刻 · 收益 ×${CFG.feverMult} · ${feverSec} 秒`)
+                                        : (narrow.matches ? `热度 ${Math.round(pct * 100)}% · 攒满进狂热` : `热度 ${Math.round(pct * 100)}% · 攒满进狂热时刻`);
     if (c.fever !== feverUi) {
       feverUi = c.fever;
       document.body.classList.toggle("fever", feverUi);
@@ -169,7 +170,7 @@
       }).join("") },
     ];
   }
-  const RAR_TAG = [["普通", "#9aa4ad"], ["R", "#6fb7ff"], ["SR", "#c58bff"]];
+  const RAR_TAG = [["普通", "#9aa4ad"], ["稀有", "#6fb7ff"], ["史诗", "#c58bff"]];   // 和帽子统一叫法，别一半 R 一半「稀有」
   function crewRows() {
     const s = St(), rows = [], hiredTotal = CHARACTERS.reduce((a, c) => a + (s.staff[c.id] || 0), 0);
     rows.push({ html: `<div class="grp">帮手 · 特聘 ${hiredTotal} / ${CHARACTERS.length}（不占助手名额，各有绝活）</div>` });
@@ -246,7 +247,7 @@
     if (!ALL_NODES.some(n => n.id === selNode)) selNode = (ALL_NODES.find(n => Game.nodeState(n.id) === "open") || ROUTES[0].nodes[0]).id;
     const routes = ROUTES.map(r => `<div class="route pk-section"><h3>${r.name}</h3><p>${r.sub} · ${r.desc}</p>${r.nodes.map(n => {
       const st = Game.nodeState(n.id);
-      return `<button class="node ${st}${n.id === selNode ? " sel" : ""}" data-node="${n.id}" data-tip="${esc(`${n.name}：${n.tip}`)}"><span class="box">${ic(n.icon)}</span>${st === "open" || st === "owned" ? '<i class="mark"></i>' : ""}<span>${n.name}</span></button>`;
+      return `<button class="node ${st}${n.id === selNode ? " sel" : ""}" data-node="${n.id}" data-tip="${esc(`${n.name}：${n.tip}`)}"><span class="box">${ic(n.icon)}</span>${st === "open" ? '<i class="mark"></i>' : ""}<span>${n.name}</span></button>`;
     }).join("")}</div>`).join("");
     const d = ALL_NODES.find(n => n.id === selNode), st = Game.nodeState(d.id);
     const alloc = st === "owned" ? `<button class="pk-btn secondary" disabled>已点亮</button>`
@@ -258,7 +259,12 @@
       <div class="treeHead"><span class="badge">可用 ${c.skillPts} 点</span><span class="sub">声望 ${c.repLevel} 级 · 跨桌累计收入再赚 ¥${fmt(Math.max(0, c.repNext - s.allTime))} 升到 ${c.repLevel + 1} 级，又得 1 点</span></div>
       <div class="routes">${routes}</div>
       <div class="detail pk-recessed"><span class="box ${st}">${ic(d.icon)}</span><div class="info"><b>${d.name}${d.keystone ? " · 关键节点" : ""}</b><small>${d.tip}</small></div>${respec}${alloc}</div>`;
-    $("treeBody").querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => { selNode = b.dataset.node; renderTree(); }));
+    $("treeBody").querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => {
+      const s2 = Game.nodeState(b.dataset.node);                     // 已选中再点一下还点不了 = 想点亮：给原因
+      if (selNode === b.dataset.node && s2 === "needPt") toast("没有技能点：声望升级可得 1 点");
+      else if (selNode === b.dataset.node && s2 === "locked") toast("先点亮上一个节点");
+      selNode = b.dataset.node; renderTree();
+    }));
     const ba = $("btnAlloc");
     if (ba) ba.onclick = () => { if (Game.buySkill(selNode)) { sfx.skill(); toast(`点亮「${d.name}」`); renderTree(); afterBuy(); } };
     const br = $("btnRespec");
@@ -358,7 +364,7 @@
     const line = (icon, name, v) => `<div class="line">${ic(icon)}<span>${name}</span><b>${v}</b></div>`;
     $("offlineBody").innerHTML = `
       <div class="offHead">${ic("coin_gold")}<div><b>＋${fmt(amt)}</b><small>你不在的 ${dur}，助手们替你赚的</small></div></div>
-      <div class="bar" style="width:100%;margin:10px 0 16px"><i style="width:calc((100% - 10px) * ${Math.min(1, sec / CFG.offlineCapSec).toFixed(3)})"></i><span>${dur} · 按挂机的 50% 结算 · 上限 ${CFG.offlineCapSec / 3600} 小时</span></div>
+      <div class="bar" style="width:100%;margin:10px 0 16px"><i style="width:calc((100% - 10px) * ${Math.min(1, sec / CFG.offlineCapSec).toFixed(3)})"></i><span>${dur} · 按挂机的 50% 结算</span></div>
       <div class="sect">这次怎么算的</div>
       ${line("star", "离开了", dur)}
       ${line("chip", "结算比例", `挂机的 50%，最多算 ${CFG.offlineCapSec / 3600} 小时`)}

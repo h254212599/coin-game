@@ -107,7 +107,7 @@ const ROUTES = [
 ];
 const ALL_NODES = ROUTES.reduce((a, r) => a.concat(r.nodes.map((n, i) => Object.assign({ route: r.id, order: i }, n))), []);
 
-// 帮手角色 —— 走位翻币的工人，各有绝活；普通角色占助手名额池，特聘角色（R/SR）全场限 1 名、不占池
+// 帮手角色 —— 走位翻币的工人，各有绝活；普通角色占助手名额池，特聘角色（稀有/史诗）全场限 1 名、不占池
 const CHARACTERS = [
   { id: 'dealer',   name: '发牌员', rarity: 0, max: 8, cost: 3000,  growth: 1.6, unlockRep: 3,  icon: 'hand',
     look: { top: 0x23262b, pants: 0x3a3f45, hat: 'cap' }, prop: 'cards',

@@ -195,7 +195,7 @@
   .offHead b { display:block; font-size:44px; line-height:1.1; color:#FFE08A; }
   .offHead small { display:block; font-size:15px; margin-top:6px; }
   .stats { display:flex; gap:12px; margin-top:18px; }
-  .line { display:flex; align-items:center; gap:12px; height:40px; }
+  .line { display:flex; align-items:center; gap:12px; min-height:40px; }
   .line img { width:36px; height:36px; flex:none; } .line span { flex:1; font-size:15px; } .line b { color:#FFE08A; white-space:nowrap; }
   .stat { flex:1; padding:12px 8px; text-align:center; } .stat small { display:block; font-size:13px; color:#DCCB9E; } .stat b { display:block; font-size:18px; margin-top:4px; }
   .setRow { display:flex; align-items:center; gap:12px; min-height:48px; }
@@ -244,9 +244,18 @@
     .stats { flex-direction:column; }
     .ribbon { min-width:210px; height:48px; transform:translate(-50%,-16px); } .ribbon h2 { font-size:24px; }
     .modal { padding:40px 16px 16px; }
-    .closeBtn { right:22px; }
+    .closeBtn { right:22px; width:48px; height:50px; }
     .mbody { padding:56px 16px 16px; }
     .mfoot { padding:0 16px 14px; }
+    .bar span { font-size:11px; overflow:hidden; text-overflow:ellipsis; }
+    .line { gap:8px; }
+    .line span { flex:none; white-space:nowrap; }
+    .line b { flex:1; min-width:0; white-space:normal; text-align:right; font-size:13px; }
+    .sw { width:64px; height:36px; }
+    #hudTop { flex-wrap:wrap; row-gap:6px; }
+    #goal { flex:1 1 100%; order:9; height:auto; min-height:36px; padding:4px 14px; }
+    #goal span { font-size:12px; white-space:normal; line-height:1.25; }
+    #dockBody { padding-bottom:12px; }
     .offHead { gap:12px; } .offHead img { width:72px; height:72px; } .offHead b { font-size:30px; } .offHead small { font-size:13px; }
     #feverBanner { font-size:38px; }
   }
@@ -340,6 +349,7 @@
 <script src="lib/SkeletonUtils.js"></script>
 <script src="lib/lee_assets.js"></script>
 <script src="lib/staff_assets.js"></script>
+<script src="ad.js"></script>
 <script src="data.js"></script>
 <script src="game.js"></script>
 <script src="scene3d.js"></script>
