@@ -426,7 +426,7 @@
 
   /* ---------- 游戏事件 ---------- */
   Game.on("rep", d => { sfx.ach(); toast(`声望升到 ${d.level} 级：+${d.gained} 技能点、+${d.gained} 筹码`); });
-  Game.on("chip", d => toast(`筹码 +1 · ${d.reason}`));
+  Game.on("chip", d => { toast(`筹码 +1 · ${d.reason}`); if (!$("mGacha").hidden) renderGacha(); });   // 开着扭蛋机时筹码变了，弹窗内容跟着刷（别让按钮状态滞后）
   Game.on("fever", () => sfx.fever());
 
   /* ---------- 手点 ---------- */
@@ -472,7 +472,7 @@
     else if (d === "chip") Game.debug.chips(10);
     else if (d === "off") { Game.debug.warp(7200); location.reload(); return; }
     else if (d === "reset") { if (confirm("清空存档？")) { Game.reset(); location.reload(); } return; }
-    renderHud(); renderDock(true); Game.save();
+    renderHud(); renderDock(true); if (!$("mGacha").hidden) renderGacha(); Game.save();
   });
 
   /* ---------- 启动与循环 ---------- */
