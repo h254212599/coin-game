@@ -323,10 +323,7 @@
       助手自己找硬币翻。硬币是工位、助手是劳动力，两边要交替买。翻出反面有几率镀层：铜币临时变成银币面值。<br>
       跨桌累计收入每上一个台阶，声望升一级、得 1 个技能点和 1 个筹码，技能树四条路线随你点。离线按挂机速度的一半结算，最多 8 小时。</div>`;
     $("swSfx").onclick = () => { muted = !muted; try { localStorage.setItem("coinGameMuted", muted ? "1" : "0"); } catch (e) { /* 忽略 */ } renderSettings(); };
-    $("btnPrestige").onclick = () => confirmBox("换新桌", `清空本桌的硬币、助手和升级，换 <b class="bigAmt">${gain}</b> 份股份：<br>所有收益永久 +${gain * CFG.shareBonus * 100}%。技能点和帽子保留。`, "换新桌", () => {
-      const g = Game.prestige();
-      if (g) { sfx.ach(); toast(`换新桌！股份 +${g}，所有收益永久 +${g * CFG.shareBonus * 100}%`); closeModals(); dockSig = ""; renderDock(true); renderHud(); Game.save(); }
-    }, false, openSettings);
+    $("btnPrestige").onclick = openTower;   // 换新桌入口 → 高塔（爬了几层一目了然）
     $("btnExport").onclick = exportSave;
     $("btnImport").onclick = pickImport;
     $("btnReset").onclick = () => confirmBox("清空重来", "进度、帽子、股份全部清空，从头开始。确定？", "清空", () => {
@@ -334,6 +331,35 @@
       Game.reset(); location.reload();
     }, true, openSettings);
   }
+  /* ---------- 高塔：换桌爬了几层，竖向楼层一览 ---------- */
+  const goalOf = t => t <= TABLES.length ? TABLES[t - 1].goal : TABLES[TABLES.length - 1].goal * Math.pow(10, t - TABLES.length);
+  const slotOf = t => t <= TABLES.length ? TABLES[t - 1].slots : TABLES[TABLES.length - 1].slots;
+  function renderTower() {
+    const s = St(), cur = s.tables, climbed = s.stats.prestiges;
+    let html = `<div class="towerHead"><b>已爬 ${climbed} 层</b><span class="sub">第 ${cur} 张桌 · ${Game.tableSlots()} 格 · 股份 ${s.shares}（收益 +${s.shares * CFG.shareBonus * 100}%）</span></div>`;
+    for (let t = Math.max(1, cur - 3); t <= cur + 10; t++) {
+      const goal = goalOf(t), past = t < cur, now = t === cur;
+      const pct = now ? 1 : Math.min(1, s.lifetime / goal);
+      html += `<div class="floor${past ? " past" : now ? " now" : ""}">
+        <span class="no">第${t}桌</span>
+        <div class="meta">
+          ${now ? "" : `<div class="bar"><i style="width:calc((100% - 10px) * ${pct.toFixed(3)})"></i><span>${past ? "已征服" : `进度 ${Math.round(pct * 100)}%`}</span></div>`}
+          <small>${slotOf(t)} 格 · 门槛 ¥${fmt(goal)}</small>
+        </div>
+        <span class="tag ${past ? "done" : now ? "here" : "next"}">${past ? "✓" : now ? "▲" : "↑"}</span>
+      </div>`;
+    }
+    html += `<div class="towerMore">上面还有无限更高的桌，门槛每桌 ×10</div>`;
+    $("towerBody").innerHTML = html;
+    const can = Game.canPrestige(), gap = Math.max(0, goalOf(cur + 1) - s.lifetime);
+    $("towerFoot").innerHTML = `<button class="pk-btn ${can ? "primary" : "off"}" id="btnTowerPrestige"${can ? "" : " disabled"}>换新桌${can ? "" : ` · 还差 ¥${fmt(gap)}`}</button>`;
+    $("btnTowerPrestige").onclick = () => {
+      const g = Game.prestige();
+      if (g) { sfx.ach(); toast(`爬上第 ${cur + 1} 张桌！股份 +${g}，所有收益永久 +${g * CFG.shareBonus * 100}%`); renderTower(); dockSig = ""; renderDock(true); renderHud(); Game.save(); }
+    };
+  }
+  const openTower = () => { renderTower(); openModal("mTower"); };
+
   const openSettings = () => { renderSettings(); openModal("mSettings"); };
   $("btnCfg").addEventListener("click", openSettings);
   function exportSave() {
@@ -484,7 +510,7 @@
   renderAdBuff();
   setInterval(renderAdBuff, 5000);
 
-  window.__coin = { Game, Scene3D, renderDock, renderHud, renderTree, renderGacha, openModal, closeModals, setTab, float, toast, sfx, renderAdBuff };   // 自测用
+  window.__coin = { Game, Scene3D, renderDock, renderHud, renderTree, renderGacha, openModal, closeModals, setTab, float, toast, sfx, renderAdBuff, openTower, renderTower };   // 自测用
 
   let lastVisible = Date.now();
   document.addEventListener("visibilitychange", () => {

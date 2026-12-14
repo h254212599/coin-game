@@ -448,6 +448,7 @@ const Game = (() => {
     adBuffLeft, activateAdBuff, claimOfflineDouble,
     repLevel, save, load, importSave, reset, fmt, fmtSec,
     debug: { coins: n => { S.coins += n; }, chips: n => { S.chips += n; }, rep: n => { S.allTime += n; repSeen = repLevel(); },
+            lifetime: n => { S.lifetime = n; },   // 自测用：直接设本桌累计收入
             // 把存档时间拨回去再落盘（绕过 save），重载后就会走离线结算
             warp: sec => { S.lastSave = Date.now() - sec * 1000; try { store && store.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 忽略 */ } skipSave = true; } },
   };

@@ -208,6 +208,23 @@
   .div { height:2px; margin:8px 0; background:repeating-linear-gradient(90deg,#D9A441 0 6px,transparent 6px 12px); opacity:.55; }
   .bigAmt { font-size:30px; color:#FFE08A; }
 
+  /* 高塔：竖向楼层列表，爬了几层一目了然 */
+  .towerHead { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .towerHead b { font-size:34px; color:#FFE08A; line-height:1; }
+  .towerHead .sub { font-size:13px; color:#DCCB9E; }
+  .floor { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; margin-bottom:6px; }
+  .floor .no { flex:none; width:58px; font-size:14px; color:#FFE08A; font-weight:900; }
+  .floor .meta { flex:1; min-width:0; }
+  .floor .meta small { display:block; font-size:11px; color:#DCCB9E; margin-top:2px; }
+  .floor .tag { flex:none; font-size:15px; width:22px; text-align:center; }
+  .floor .tag.done { color:#8FBF9F; } .floor .tag.here { color:#FFE08A; } .floor .tag.next { color:#8FC7FF; }
+  .floor.past { opacity:.45; }
+  .floor.now { outline:3px solid #FFE08A; outline-offset:1px; background:rgba(255,224,138,.10); }
+  .floor.now .no { color:#FFF6DC; }
+  .floor .bar { height:14px; margin-top:2px; }
+  .floor .bar span { font-size:10px; inset:-7px 0; }
+  .towerMore { text-align:center; font-size:12px; color:#DCCB9E; padding:6px 0 2px; }
+
   /* 提示 / 引导 */
   #toasts { position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:60; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
   .toast { padding:9px 18px; font-size:14px; animation:toastIn .25s ease-out, toastOut .4s 2.7s forwards; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
@@ -252,6 +269,9 @@
     .line span { flex:none; white-space:nowrap; }
     .line b { flex:1; min-width:0; white-space:normal; text-align:right; font-size:13px; }
     .sw { width:72px; height:40px; }
+    .towerHead b { font-size:26px; }
+    .floor .no { width:48px; font-size:12px; }
+    .floor .tag { font-size:13px; }
     #hudTop { flex-wrap:wrap; row-gap:6px; }
     #goal { flex:1 1 100%; order:9; height:auto; min-height:36px; padding:4px 14px; }
     #goal span { font-size:12px; white-space:normal; line-height:1.25; }
@@ -303,6 +323,14 @@
     <div class="ribbon"><h2>扭蛋机</h2></div>
     <button class="closeBtn" data-close><img src="ui/close.png" alt="关闭"></button>
     <div class="mbody" id="gachaBody"></div>
+  </div>
+</div>
+<div class="modal" id="mTower" hidden>
+  <div class="frame pk-elevated size-m">
+    <div class="ribbon"><h2>高塔</h2></div>
+    <button class="closeBtn" data-close><img src="ui/close.png" alt="关闭"></button>
+    <div class="mbody" id="towerBody"></div>
+    <div class="mfoot" id="towerFoot"></div>
   </div>
 </div>
 <div class="modal" id="mSettings" hidden>
