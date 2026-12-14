@@ -159,11 +159,11 @@
   .node.locked img { filter:grayscale(1) brightness(.6); }
   .node span { margin-top:4px; font-size:13px; white-space:nowrap; }
   .node.locked span { color:#A9B8A8; }
-  .node.sel .box { transform:scale(1.12); outline:3px solid #FFF6DC; outline-offset:2px; border-radius:14px; }
+  .node.sel .box { transform:scale(1.06); outline:3px solid #FFF6DC; outline-offset:2px; border-radius:14px; transform-origin:top center; }
   .node:hover .box { transform:scale(1.08); }
   .node .mark { position:absolute; right:-4px; top:-4px; width:16px; height:16px; border-radius:50%; background:#FF5A4E; box-shadow:0 0 6px #FF5A4E; }
   .node.owned .mark { background:#4CB97A; box-shadow:0 0 6px #4CB97A; }
-  .detail { display:flex; align-items:center; gap:12px; padding:10px 16px; margin-top:8px; }
+  .detail { display:flex; align-items:center; gap:12px; padding:10px 16px; margin-top:8px; position:sticky; bottom:0; background:rgba(11,23,18,.92); }
   .detail .box { position:relative; width:56px; height:56px; flex:none; background:center / 100% 100% no-repeat; }
   .detail .box img { position:absolute; left:15%; top:13%; width:70%; height:70%; }
   .detail .box.owned { background-image:url(ui/slot_legend.png); } .detail .box.open, .detail .box.needPt { background-image:url(ui/slot_rare.png); }
@@ -244,14 +244,14 @@
     .stats { flex-direction:column; }
     .ribbon { min-width:210px; height:48px; transform:translate(-50%,-16px); } .ribbon h2 { font-size:24px; }
     .modal { padding:40px 16px 16px; }
-    .closeBtn { right:22px; width:48px; height:50px; }
+    .closeBtn { right:22px; width:54px; height:56px; }
     .mbody { padding:56px 16px 16px; }
     .mfoot { padding:0 16px 14px; }
     .bar span { font-size:11px; overflow:hidden; text-overflow:ellipsis; }
     .line { gap:8px; }
     .line span { flex:none; white-space:nowrap; }
     .line b { flex:1; min-width:0; white-space:normal; text-align:right; font-size:13px; }
-    .sw { width:64px; height:36px; }
+    .sw { width:72px; height:40px; }
     #hudTop { flex-wrap:wrap; row-gap:6px; }
     #goal { flex:1 1 100%; order:9; height:auto; min-height:36px; padding:4px 14px; }
     #goal span { font-size:12px; white-space:normal; line-height:1.25; }

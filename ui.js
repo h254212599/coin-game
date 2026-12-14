@@ -260,9 +260,9 @@
       <div class="routes">${routes}</div>
       <div class="detail pk-recessed"><span class="box ${st}">${ic(d.icon)}</span><div class="info"><b>${d.name}${d.keystone ? " · 关键节点" : ""}</b><small>${d.tip}</small></div>${respec}${alloc}</div>`;
     $("treeBody").querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => {
-      const s2 = Game.nodeState(b.dataset.node);                     // 已选中再点一下还点不了 = 想点亮：给原因
-      if (selNode === b.dataset.node && s2 === "needPt") toast("没有技能点：声望升级可得 1 点");
-      else if (selNode === b.dataset.node && s2 === "locked") toast("先点亮上一个节点");
+      const s2 = Game.nodeState(b.dataset.node);                     // 点不可点亮的节点：给原因，别让人以为没点上
+      if (s2 === "needPt") toast("没有技能点：声望升级可得 1 点");
+      else if (s2 === "locked") toast("先点亮上一个节点");
       selNode = b.dataset.node; renderTree();
     }));
     const ba = $("btnAlloc");
