@@ -216,8 +216,6 @@
   }
   $("dockBody").addEventListener("click", e => { const r = e.target.closest("[data-act]"); if (r) doAct(r.dataset.act, r.dataset.arg); });
   function setTab(tab) {
-    const dock = $("dock");
-    if (narrow.matches) dock.classList.toggle("open", !(tab === curTab && dock.classList.contains("open")));   // 竖屏：再点当前页签 = 收起
     curTab = tab;
     document.querySelectorAll(".pk-tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
     renderDock(true);
@@ -432,7 +430,6 @@
   /* ---------- 手点 ---------- */
   $("scene").addEventListener("pointerdown", e => {
     audio(); Scene3D.tap(e.clientX, e.clientY);
-    if (narrow.matches) $("dock").classList.remove("open");           // 竖屏：点桌面把停靠栏收起
   });
   $("goal").addEventListener("click", () => { if (Game.calc().skillPts > 0) openTree(); });
 
