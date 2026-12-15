@@ -759,9 +759,15 @@ const Scene3D = (() => {
   }
 
   /* ---------- 手点 ---------- */
+  const rotated = matchMedia("(orientation: portrait)");   // 竖屏时 CSS 把整个 #app 转了 90°（强制横屏）
   function tablePoint(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2((clientX - rect.left) / rect.width * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    // 转屏后事件坐标是屏幕系：本地 x = clientY、本地 y = rect.right - clientX，宽高互换
+    const x = rotated.matches ? clientY - rect.top : clientX - rect.left;
+    const y = rotated.matches ? rect.right - clientX : clientY - rect.top;
+    const w = rotated.matches ? rect.height : rect.width;
+    const h = rotated.matches ? rect.width : rect.height;
+    const ndc = new THREE.Vector2(x / w * 2 - 1, -(y / h) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const ro = raycaster.ray.origin, rd = raycaster.ray.direction;
     const t = -ro.y / rd.y;

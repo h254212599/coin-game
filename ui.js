@@ -84,7 +84,7 @@
     if (c.skillPts > 0) return { label: "有技能点，点这里去技能树", act: "tree" };
     if (!s.workers) return { label: "雇第一个助手", ready: "钱够了，去「商店」雇第一个助手", need: Game.workerCost(), have: s.coins, rate };
     if (s.table.length < 6 && Game.coinBuyable(0).why !== "full") return { label: "再买一枚硬币上桌", ready: "钱够了，去「商店」再买一枚硬币", need: Game.coinCost(0), have: s.coins, rate };
-    if (s.lifetime > Game.tableGoal() * 0.3) return { label: `本桌收入到门槛就能换 ${Game.tableNextSlots()} 格新桌`, ready: `可以换新桌了（${Game.tableNextSlots()} 格），去「设置」里换`, need: Game.tableGoal(), have: s.lifetime, rate };
+    if (s.lifetime > Game.tableGoal() * 0.3) return { label: `本桌收入到门槛就能换 ${Game.tableNextSlots()} 格新桌`, ready: `可以换新桌了（${Game.tableNextSlots()} 格），点右边「换桌」卡`, need: Game.tableGoal(), have: s.lifetime, rate };
     return { label: `声望升到 ${c.repLevel + 1} 级，得 1 个技能点`, need: c.repNext, have: s.allTime, rate };
   }
   function renderHud() {
@@ -106,6 +106,16 @@
     }
     $("treePts").hidden = c.skillPts <= 0; $("treePts").textContent = c.skillPts;
     $("gachaDot").hidden = s.chips < CFG.gachaCost;
+    renderTableCard();
+  }
+  /* 换桌卡：常驻停靠栏顶部，收入进度实时刷（不进 dockSig 缓存，lifetime 每秒都在涨） */
+  function renderTableCard() {
+    const s = St(), can = Game.canPrestige(), pct = Math.min(1, s.lifetime / Game.tableGoal());
+    $("tableCard").classList.toggle("ready", can);
+    $("tcName").textContent = `第 ${s.tables} 张桌 · ${Game.tableSlots()} 格`;
+    $("tcTag").textContent = can ? "换新桌 ▸" : "换桌 ▸";
+    $("tcFill").style.width = `calc((100% - 10px) * ${pct.toFixed(3)})`;
+    $("tcTxt").textContent = can ? `可换！得 ${Game.sharesGain()} 份股份` : `${Math.round(pct * 100)}%`;
   }
 
   /* ---------- 停靠栏：商店 / 升级 / 收藏 ---------- */
@@ -307,13 +317,9 @@
 
   /* ---------- 设置 / 换新桌 / 存档 ---------- */
   function renderSettings() {
-    const s = St(), ready = Game.canPrestige(), gain = Game.sharesGain();
+    const s = St();
     $("settingsBody").innerHTML = `
       <div class="setRow">${ic(muted ? "sound_off" : "sound_on")}<div class="info">音效</div><button class="sw${muted ? "" : " on"}" id="swSfx" aria-label="音效开关"></button></div>
-      <div class="div"></div><div class="sect">换新桌</div>
-      <div class="hint">本桌累计收入到 ¥${fmt(Game.tableGoal())} 可以换新桌：清空硬币、助手和升级，换股份（每份永久 +5% 收益），新桌子更大、工位更多。技能点和帽子都保留。本桌已收入 ¥${fmt(s.lifetime)}</div>
-      <button class="pk-btn primary" id="btnPrestige" style="width:100%"${ready ? "" : " disabled"}>${ready ? `换新桌 · 得 ${gain} 份股份 · 下一张 ${Game.tableNextSlots()} 格` : `换新桌 · 本桌收入还差 ¥${fmt(Game.tableGoal() - s.lifetime)}`}</button>
-      <div class="hint">第 ${s.tables} 张桌 · ${Game.tableSlots()} 格 · 股份 ${s.shares}（收益 +${s.shares * CFG.shareBonus * 100}%）· 跨桌累计收入 ¥${fmt(s.allTime)}</div>
       <div class="div"></div><div class="sect">存档</div>
       <div class="btnRow"><button class="pk-btn secondary" id="btnExport">导出</button><button class="pk-btn secondary" id="btnImport">导入</button><button class="pk-btn danger" id="btnReset">清空重来</button></div>
       <div class="div"></div><div class="sect">怎么玩</div>
@@ -321,7 +327,6 @@
       助手自己找硬币翻。硬币是工位、助手是劳动力，两边要交替买。翻出反面有几率镀层：铜币临时变成银币面值。<br>
       跨桌累计收入每上一个台阶，声望升一级、得 1 个技能点和 1 个筹码，技能树四条路线随你点。离线按挂机速度的一半结算，最多 8 小时。</div>`;
     $("swSfx").onclick = () => { muted = !muted; try { localStorage.setItem("coinGameMuted", muted ? "1" : "0"); } catch (e) { /* 忽略 */ } renderSettings(); };
-    $("btnPrestige").onclick = openTower;   // 换新桌入口 → 高塔（爬了几层一目了然）
     $("btnExport").onclick = exportSave;
     $("btnImport").onclick = pickImport;
     $("btnReset").onclick = () => confirmBox("清空重来", "进度、帽子、股份全部清空，从头开始。确定？", "清空", () => {
@@ -334,7 +339,8 @@
   const slotOf = t => t <= TABLES.length ? TABLES[t - 1].slots : TABLES[TABLES.length - 1].slots;
   function renderTower() {
     const s = St(), cur = s.tables, climbed = s.stats.prestiges;
-    let html = `<div class="towerHead"><b>已爬 ${climbed} 层</b><span class="sub">第 ${cur} 张桌 · ${Game.tableSlots()} 格 · 股份 ${s.shares}（收益 +${s.shares * CFG.shareBonus * 100}%）</span></div>`;
+    let html = `<div class="towerHead"><b>已爬 ${climbed} 层</b><span class="sub">第 ${cur} 张桌 · ${Game.tableSlots()} 格 · 股份 ${s.shares}（收益 +${s.shares * CFG.shareBonus * 100}%）</span></div>
+    <div class="hint" style="padding:2px 6px 10px">换新桌：清空本桌的硬币、助手和升级，换股份（每份永久 +${CFG.shareBonus * 100}% 收益），新桌更大、工位更多；技能点和帽子都保留。本桌已收入 ¥${fmt(s.lifetime)}。</div>`;
     for (let t = Math.max(1, cur - 3); t <= cur + 10; t++) {
       const goal = goalOf(t), past = t < cur, now = t === cur;
       const pct = now ? 1 : Math.min(1, s.lifetime / goal);
@@ -357,6 +363,7 @@
     };
   }
   const openTower = () => { renderTower(); openModal("mTower"); };
+  $("tableCard").addEventListener("click", openTower);   // 停靠栏常驻换桌卡 → 高塔（原入口在设置里，太深）
 
   const openSettings = () => { renderSettings(); openModal("mSettings"); };
   $("btnCfg").addEventListener("click", openSettings);
@@ -507,7 +514,10 @@
   renderAdBuff();
   setInterval(renderAdBuff, 5000);
 
-  window.__coin = { Game, Scene3D, renderDock, renderHud, renderTree, renderGacha, openModal, closeModals, setTab, float, toast, sfx, renderAdBuff, openTower, renderTower };   // 自测用
+  // 能真锁横屏就锁（TapTap/浏览器全屏容器里有的支持）；不支持就靠 CSS 转屏兜底，两者不冲突
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) { /* 忽略 */ }
+
+  window.__coin = { Game, Scene3D, renderDock, renderHud, renderTableCard, renderTree, renderGacha, openModal, closeModals, setTab, float, toast, sfx, renderAdBuff, openTower, renderTower };   // 自测用
 
   let lastVisible = Date.now();
   document.addEventListener("visibilitychange", () => {
